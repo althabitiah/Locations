@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Locations</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; position: relative; }
+    body::before {
+        content: ""; position: fixed; top: 50%; left: 50%; width: 420px; height: 420px;
+        background-image: url('logo.png'); background-size: contain; background-repeat: no-repeat;
+        background-position: center; opacity: 0.08; transform: translate(-50%, -50%);
+        z-index: -1; pointer-events: none;
+    }
+    h1, h2 { margin-top: 0; color: #363d74; }
+    .container { max-width: 600px; margin: auto; }
+    .search-box {
+        width: 100%; box-sizing: border-box; padding: 14px; margin-bottom: 15px;
+        font-size: 16px; border: 2px solid #363d74; border-radius: 6px; outline: none;
+    }
+    .search-box:focus { border-color: #57bdeb; }
+    .customer-btn {
+        display: block; box-sizing: border-box; background: #363d74; color: white;
+        padding: 15px; margin: 10px 0; border: none; width: 100%; font-size: 18px;
+        border-radius: 6px; cursor: pointer; text-align: left; text-decoration: none; transition: 0.2s;
+    }
+    .customer-btn:hover { background: #57bdeb; color: #000; }
+    .back-btn {
+        background: #57bdeb; color: #000; padding: 10px 15px; border: none;
+        border-radius: 6px; cursor: pointer; margin-bottom: 15px; font-weight: bold; font-size: 16px;
+    }
+    .back-btn:hover { background: #363d74; color: white; }
+    .branch-box {
+        background: white; padding: 14px; margin: 8px 0; border-radius: 6px;
+        border-left: 5px solid #363d74; word-break: break-word; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .branch-category { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 4px; }
+    a.map-link { display: inline-block; margin-top: 6px; color: #363d74; text-decoration: none; font-weight: bold; }
+    a.map-link:hover { color: #57bdeb; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div id="mainPage">
+        <h1>Locations</h1>
+        <input type="text" id="searchInput" class="search-box" placeholder="Search any branch or city..." onkeyup="filterLocations()">
+        <div id="searchResults" style="display:none;"></div>
+        <div id="categoryButtons">
+            <button class="customer-btn" onclick="openCustomer('Thabitiah Office')">Thabitiah Office</button>
+            <button class="customer-btn" onclick="openCustomer('AIC Office')">AIC Office</button>
+            <button class="customer-btn" onclick="openCustomer('AIC Warehouse')">AIC Warehouse</button>
+            <button class="customer-btn" onclick="openCustomer('Apparel Warehouse')">Apparel Warehouse</button>
+            <button class="customer-btn" onclick="openCustomer('Arabian Fisheries')">Arabian Fisheries</button>
+            <button class="customer-btn" onclick="openCustomer('Geekay Warehouse')">Geekay Warehouse</button>
+            <button class="customer-btn" onclick="openCustomer('KUDU')">KUDU</button>
+            <button class="customer-btn" onclick="openCustomer('MALLS')">MALLS</button>
+            <button class="customer-btn" onclick="openCustomer('Malabar Gold & Diamonds')">Malabar Gold & Diamonds</button>
+            <button class="customer-btn" onclick="openCustomer('REDTAG')">REDTAG</button>
+            <button class="customer-btn" onclick="openCustomer('SAVERS')">SAVERS</button>
+            <button class="customer-btn" onclick="openCustomer('TWENTY 4')">TWENTY 4</button>
+        </div>
+    </div>
+    <div id="branchPage" style="display:none;">
+        <button class="back-btn" onclick="goBack()">← Back</button>
+        <h2 id="customerTitle"></h2>
+        <div id="branchList"></div>
+    </div>
+</div>
+<script>
+const branches = {
+
+        "Thabitiah Office": [
+            "https://maps.app.goo.gl/GkirYeZvuZceh9RM9"
+        ],
+        "AIC Office": [
+            "https://maps.app.goo.gl/Y8zyUvvsc8d88W6a9"
+        ],
+        "AIC Warehouse": [
+            "https://maps.app.goo.gl/mLPiknC4tHvkDcjg9"
+        ],
+        "Apparel Warehouse": [
+            "https://maps.google.com/?q=24.50556764654202,46.94199509873008"
+        ],
+        "Arabian Fisheries": [
+            "https://maps.app.goo.gl/JTbeL1Kmzr3sbUq47"
+        ],
+        "Geekay Warehouse": [
+            "https://maps.app.goo.gl/EacdvCn1s2BpV1KX8"
+        ],
+
+        "KUDU": [
+            "KR85 https://maps.app.goo.gl/XN6v5UrAY9uREZzk6",
+            "KR104 https://maps.app.goo.gl/TfVuQnT4eVuX2ZVVA"
+        ],
+
+        "MALLS": [
+            "AL Hamra Mall https://maps.app.goo.gl/WKMdJ3LCA39ABgnu8",
+            "Granada Mall https://maps.app.goo.gl/Wgge6P81STLjJ7QSA",
+            "Hayat Mall https://maps.app.goo.gl/sXByKsV6D3f7VHHz8",
+            "Nakheel Mall https://maps.app.goo.gl/HBZDf69uzFur1HMn8",
+            "Panorama Mall https://maps.app.goo.gl/MdturtnfqUgV92D89",
+            "Riyadh Avenue Mall https://maps.app.goo.gl/o9k5y77JK2vDYnSX7",
+            "Riyadh Gallery Mall https://maps.app.goo.gl/22fqcv3kHkWGWexV8",
+            "Riyadh Park https://maps.app.goo.gl/wppEuez4VfHSACKE9",
+            "Sahara Mall https://maps.app.goo.gl/WxsPPnT5HZyqyWna7",
+            "Salam Mall https://maps.app.goo.gl/6ssGLftGYH8JMfzt9"
+        ],
+
+        "Malabar Gold & Diamonds": [
+            "MGD Batha https://maps.app.goo.gl/GkdxKUEappdVyeTD6",
+            "MGD Khurais https://maps.app.goo.gl/NYWxgCZaAu3F1CF67",
+            "MGD Murabba https://maps.app.goo.gl/dwdCfbLfRSHzkJzM6",
+            "MGD Olaya https://maps.app.goo.gl/ziTygfX3KQ2mk9ME9"
+        ],
+
+        "TWENTY 4": [
+            "T4 Grand Mall Hail https://maps.app.goo.gl/f1eDVspGpvptHFXS8",
+            "T4 Khurais https://maps.app.goo.gl/MyRtYhju96JcUtu9A",
+            "T4 Onaiza Mall https://maps.app.goo.gl/oAYiExZdnzseKKBu7"
+        ],
+
+        "SAVERS": [
+            "Savers AAB https://www.google.com/maps/search/?api=1&query=24.769288263049734,46.76420445901099",
+            "Savers Aziziah https://www.google.com/maps/search/?api=1&query=24.57613540082624,46.8004280634017",
+            "Savers Dhahrat Laban https://www.google.com/maps/search/?api=1&query=24.638163527201957,46.55535381021638",
+            "Savers Guroob Plaza https://www.google.com/maps/search/?api=1&query=24.559718916398083,46.529533756005975",
+            "Savers Munsiyah https://www.google.com/maps/search/?api=1&query=24.83349195380321,46.79688449090262",
+            "Savers Rabwa https://www.google.com/maps/search/?api=1&query=24.69385946277578,46.79484109730496"
+        ],
+
+        "REDTAG": ["SHOW_SUBMENU"],
+
+        "RT Riyadh Stores": [
+            "RT Atyaf Mall https://maps.app.goo.gl/3ffBzxHCw2NfSvsh9",
+            "RT Aziziya https://maps.app.goo.gl/tpFmD4YgH3BGJUbUA",
+            "RT Badiah https://maps.app.goo.gl/P8ELnQ2FyviKHd9T8",
+            "RT Dakhal Mahdood https://maps.app.goo.gl/3RYKa164SJvnoHN58",
+            "RT Dove Plaza https://maps.app.goo.gl/nhsS28qT7RFZ514X9",
+            "RT Exit 6 https://maps.app.goo.gl/y3YSuS9uM7XJsRJk7",
+            "RT Granada Mall https://maps.app.goo.gl/Yd6ScTHDaFbu64Ud9",
+            "RT Hayat Mall https://maps.app.goo.gl/K8udmHG7Fc3XY6mq5",
+            "RT Khurais https://maps.app.goo.gl/MyRtYhju96JcUtu9A",
+            "RT King Abdullah (AAB) https://maps.app.goo.gl/9P5n5drBQ6CG8zwC9",
+            "RT Mansoura https://maps.app.goo.gl/zo7SVkgUVvMKvYtQ8",
+            "RT Nadeem https://maps.app.goo.gl/GG3zJVFwPMiHznQN9",
+            "RT Park Avenue https://maps.app.goo.gl/YGDq8oSSEu8haAK79",
+            "RT Qasr Mall https://maps.app.goo.gl/CEmXbXSQ4sX1omtB6",
+            "RT Qortuba https://maps.app.goo.gl/Mqhith6bvnitZPaJA",
+            "RT Rabwa https://maps.app.goo.gl/PXviC9XHA1L6aujZ6",
+            "RT Rawdah (HO) https://maps.app.goo.gl/tq21YMiEPMn6F6dm6",
+            "RT Riyadh Gallery https://maps.app.goo.gl/47A2D1zir2c4kyr1A",
+            "RT Salaam Mall https://maps.app.goo.gl/t1YjXtvTp5GJ1jbAA",
+            "RT Shifa https://maps.app.goo.gl/tqwQfYZ8EAARhxvS7",
+            "RT Thumamah https://maps.app.goo.gl/fq5qAN5B9S7kCqJT6",
+            "RT Zahrat Laban https://maps.app.goo.gl/Rg6kgG8YmQSBFXMz6"
+        ],
+
+        "RT Out Locations": [
+            "RT Afif https://maps.app.goo.gl/pkUpZ5qJY7Yev1Lp7",
+            "RT Al Kharj https://maps.app.goo.gl/N4C9KWfc8VRFtpws5",
+            "RT Al Rass Plaza https://maps.app.goo.gl/6PbLX2wzpMZQr6GP9",
+            "RT Basateen Mall https://maps.app.goo.gl/nuevpyoY58Upr8Nz7",
+            "RT Bukayriya https://maps.app.goo.gl/suC6S6ANp8oF4r1W6",
+            "RT Buraida Othaim Mall https://maps.app.goo.gl/YNnE3d84rVHH58HN8",
+            "RT Dowadmi https://maps.app.goo.gl/TY7wBwE9DvNjPGWo8",
+            "RT Garden Mall Hail https://maps.app.goo.gl/AWKAaEMGY1ZvwriPA",
+            "RT Grand Mall Hail https://maps.app.goo.gl/dnFUFDXXS2qPKrqR6",
+            "RT Hautat Sudair https://maps.app.goo.gl/h2qXoN7U1EY4zG7N7",
+            "RT Howtat Bani Tamim https://maps.app.goo.gl/CQNJ83Rq1oDcaSU86",
+            "RT Jouf https://maps.app.goo.gl/i9aRQwZiiwkGj45C7",
+            "RT Jouf Plaza https://maps.app.goo.gl/8gW8oPwR4p8EurkN8",
+            "RT Majmaah https://maps.app.goo.gl/M5cYQommrBF8ztD96",
+            "RT Mithnab https://maps.app.goo.gl/Q2fMQQF1WrmFMEzA8",
+            "RT Muzahmiya https://maps.app.goo.gl/6z9dD1w3jxcCjm278",
+            "RT Nakheel https://maps.app.goo.gl/km8St62oRS387rda6",
+            "RT Omri https://maps.app.goo.gl/zmS7Ne553RrZQi3y8",
+            "RT Onaiza Avenue https://maps.app.goo.gl/htX2e3H1dFC16Vb8A",
+            "RT Onaiza Mall https://maps.app.goo.gl/VhZMnBozxY4wc6xt8",
+            "RT Quwaiya https://maps.app.goo.gl/1AyMYrUwcmn6jssA8",
+            "RT Qurrayat https://maps.app.goo.gl/nvtc3JXSYEFcFeB28",
+            "RT Shamas Plaza https://maps.app.goo.gl/tiL51EwzTNcRCjg7A",
+            "RT Turaif https://maps.app.goo.gl/yCPTnn4BY8PLe2hs5",
+            "RT Zulfi https://maps.app.goo.gl/G7xrqSDpFsEMpSMt9"
+        ]
+    };
+    function createBranchElement(branch, categoryName) {
+        const div = document.createElement("div");
+        div.className = "branch-box";
+        const parts = branch.trim().split(/\s+/);
+        let label = parts.length > 1 ? parts.slice(0, parts.length - 1).join(" ") : categoryName;
+        let url = parts[parts.length - 1];
+        div.innerHTML = `${categoryName ? `<div class="branch-category">${categoryName}</div>` : ''}<strong>${label}</strong><br><a class="map-link" href="${url}" target="_blank">Open in Google Maps →</a>`;
+        return div;
+    }
+
+    function filterLocations() {
+        const query = document.getElementById("searchInput").value.toLowerCase().trim();
+        const searchResults = document.getElementById("searchResults");
+        const categoryButtons = document.getElementById("categoryButtons");
+        if (!query) {
+            searchResults.style.display = "none";
+            categoryButtons.style.display = "block";
+            return;
+        }
+        searchResults.style.display = "block";
+        categoryButtons.style.display = "none";
+        searchResults.innerHTML = "";
+        let matchCount = 0;
+        for (const [category, list] of Object.entries(branches)) {
+            if (category === "REDTAG") continue;
+            list.forEach(item => {
+                if ((category + " " + item).toLowerCase().includes(query)) {
+                    searchResults.appendChild(createBranchElement(item, category));
+                    matchCount++;
+                }
+            });
+        }
+        if (matchCount === 0) {
+            searchResults.innerHTML = `<div class="branch-box">No matching locations found.</div>`;
+        }
+    }
+
+    function openRedtagMenu() {
+        document.getElementById("mainPage").style.display = "none";
+        document.getElementById("branchPage").style.display = "block";
+        document.getElementById("customerTitle").innerText = "REDTAG";
+        const list = document.getElementById("branchList");
+        list.innerHTML = "";
+        ["RT Riyadh Stores", "RT Out Locations"].forEach(sub => {
+            const btn = document.createElement("button");
+            btn.className = "customer-btn";
+            btn.innerText = sub;
+            btn.onclick = () => openCustomer(sub);
+            list.appendChild(btn);
+        });
+    }
+
+    function openCustomer(name) {
+        if (name === "REDTAG") { openRedtagMenu(); return; }
+        const list = branches[name];
+        document.getElementById("mainPage").style.display = "none";
+        document.getElementById("branchPage").style.display = "block";
+        document.getElementById("customerTitle").innerText = name;
+        const branchList = document.getElementById("branchList");
+        branchList.innerHTML = "";
+        list.forEach(branch => branchList.appendChild(createBranchElement(branch, name)));
+    }
+
+    function goBack() {
+        document.getElementById("branchPage").style.display = "none";
+        document.getElementById("mainPage").style.display = "block";
+    }
+</script>
+</body>
+</html>
+
