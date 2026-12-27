@@ -208,7 +208,7 @@ const branches = {
         searchResults.innerHTML = "";
         let matchCount = 0;
         for (const [category, list] of Object.entries(branches)) {
-            if (category === "REDTAG") continue;
+            if (category === "Redtag") continue;
             list.forEach(item => {
                 if ((category + " " + item).toLowerCase().includes(query)) {
                     searchResults.appendChild(createBranchElement(item, category));
@@ -224,7 +224,7 @@ const branches = {
     function openRedtagMenu() {
         document.getElementById("mainPage").style.display = "none";
         document.getElementById("branchPage").style.display = "block";
-        document.getElementById("customerTitle").innerText = "REDTAG";
+        document.getElementById("customerTitle").innerText = "Redtag";
         const list = document.getElementById("branchList");
         list.innerHTML = "";
         ["RT Riyadh Stores", "RT Out Locations"].forEach(sub => {
@@ -237,7 +237,7 @@ const branches = {
     }
 
     function openCustomer(name) {
-        if (name === "REDTAG") { openRedtagMenu(); return; }
+        if (name === "Redtag") { openRedtagMenu(); return; }
         const list = branches[name];
         document.getElementById("mainPage").style.display = "none";
         document.getElementById("branchPage").style.display = "block";
